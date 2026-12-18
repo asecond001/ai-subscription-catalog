@@ -21,6 +21,8 @@ export interface ExtractedPlanPrice {
   confidence: "high" | "medium";
   evidence: string;
   annual_monthly_usd?: number | null;
+  /** The page states different prices for this plan in different places. */
+  disputed?: true;
 }
 
 export interface VendorCollectionResult {
@@ -39,7 +41,7 @@ export interface PlanCardSpec {
   allowFree?: boolean;
 }
 
-function normalizeWhitespace(text: string): string {
+export function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
@@ -357,6 +359,92 @@ export function extractPlansFromHtmlCards(
     }
   }
 
+  return results;
+}
+
+/** One place on a page that states a plan's price; null when it could not be read exactly. */
+export interface PriceSighting {
+  template_id: string;
+  monthly_usd: number | null;
+  evidence: string;
+}
+
+/**
+ * Reads a price node that consists of nothing but a monthly USD price ("$20/month",
+ * "$4.99/mo", "$20 per month"). Any other currency, unit, or qualifier yields null.
+ */
+export function readExactMonthlyUsd(text: string): number | null {
+  const match =
+    /^\$(\d[\d,]*(?:\.\d{1,2})?) ?(?:\/|per) ?(?:month|mo)$/.exec(
+      normalizeWhitespace(text)
+    );
+  return match?.[1] ? Number.parseFloat(match[1].replace(/,/g, "")) : null;
+}
+
+/** Offer terms near a price that mean it is not the regular monthly list price. */
+const OFFER_TERMS =
+  /\b(?:billed|annual(?:ly)?|introductory|promo\w*|discount\w*|limited[- ]time|new (?:subscribers?|customers?|users?|members?)|first (?:\w+ )?(?:months?|days?|weeks?|year)|for \d+ (?:days?|weeks?|months?)|per (?:seat|user|member)|renews?)\b|% ?off\b/i;
+
+function joinTextNodes(nodes: readonly CheerioChildNode[]): string {
+  return nodes
+    .map((node) =>
+      node.type === "text"
+        ? node.data
+        : node.type === "tag"
+          ? joinTextNodes(node.children)
+          : ""
+    )
+    .join(" ");
+}
+
+/**
+ * Checks all text in a container, buttons included. Text nodes are joined with spaces
+ * because .text() would glue neighbors together ("ChatGPT planNew subscribers").
+ */
+export function mentionsOfferTerms(container: CheerioSelection): boolean {
+  return container
+    .toArray()
+    .some(
+      (el) =>
+        "children" in el &&
+        OFFER_TERMS.test(normalizeWhitespace(joinTextNodes(el.children)))
+    );
+}
+
+/**
+ * Combines every sighting of a plan. Only plans whose sightings are all readable and
+ * agree get high confidence; otherwise the price is reported but never applied.
+ */
+export function resolvePriceSightings(
+  sightings: readonly PriceSighting[]
+): ExtractedPlanPrice[] {
+  const byPlan = new Map<string, PriceSighting[]>();
+  for (const sighting of sightings) {
+    const group = byPlan.get(sighting.template_id) ?? [];
+    group.push(sighting);
+    byPlan.set(sighting.template_id, group);
+  }
+
+  const results: ExtractedPlanPrice[] = [];
+  for (const [templateId, group] of byPlan) {
+    const first = group.find((s) => s.monthly_usd !== null);
+    if (!first || first.monthly_usd === null) {
+      continue;
+    }
+    const isUnanimous = group.every((s) => s.monthly_usd === first.monthly_usd);
+    const isDisputed = group.some(
+      (s) => s.monthly_usd !== null && s.monthly_usd !== first.monthly_usd
+    );
+    results.push({
+      template_id: templateId,
+      monthly_usd: first.monthly_usd,
+      confidence: isUnanimous ? "high" : "medium",
+      evidence: isUnanimous
+        ? first.evidence
+        : [...new Set(group.map((s) => s.evidence))].join(" / "),
+      ...(isDisputed ? { disputed: true as const } : {}),
+    });
+  }
   return results;
 }
 

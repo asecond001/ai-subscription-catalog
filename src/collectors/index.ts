@@ -91,12 +91,18 @@ export function applyCollectionResultsToProviders(
     let fileChanged = false;
     const updatedPlans = file.plans.map((plan) => {
       const hit = extractedByPlan.get(plan.template_id);
-      if (!hit || hit.confidence !== "high") {
+      if (!hit) {
         return plan;
       }
 
       const nextMicro = Math.round(hit.monthly_usd * 1_000_000);
-      if (nextMicro === plan.monthly_fee_micro_usd) {
+      if (nextMicro === plan.monthly_fee_micro_usd && !hit.disputed) {
+        return plan;
+      }
+      if (hit.confidence !== "high") {
+        notes.push(
+          `[${res.vendor_id}/${res.provider_id}] ${plan.template_id} needs a manual check, not applied: page shows ${hit.disputed ? "conflicting prices" : `$${hit.monthly_usd}`}, catalog has $${plan.billing.monthly_usd} (${hit.evidence})`
+        );
         return plan;
       }
 

@@ -188,8 +188,186 @@ test("vendor HTML parsers extract monthly USD prices and ignore annual totals", 
     20
   );
   assert.equal(
-    windsurfParsed.find((p) => p.template_id === "windsurf_teams")?.monthly_usd,
-    40
+    windsurfParsed.find((p) => p.template_id === "windsurf_teams"),
+    undefined
+  );
+});
+
+test("Google, Kimi, and Devin parsers read every listed plan", async () => {
+  const summarize = (parsed: ReturnType<typeof google.parseHtml>): unknown[] =>
+    parsed.map((p) => [
+      p.template_id,
+      p.monthly_usd,
+      p.annual_monthly_usd ?? null,
+      p.confidence,
+    ]);
+  // Google alternates between a comparison-table page and a cards-only page.
+  for (const fixture of ["google.html", "google-cards.html"]) {
+    assert.deepEqual(
+      summarize(google.parseHtml(await readFixture(fixture))),
+      [
+        ["google_ai_free", 0, null, "high"],
+        ["google_ai_plus", 4.99, null, "high"],
+        ["google_ai_pro", 19.99, null, "high"],
+        ["google_ai_ultra_5x", 99.99, null, "high"],
+        ["google_ai_ultra", 199.99, null, "high"],
+      ],
+      fixture
+    );
+  }
+  assert.deepEqual(summarize(kimi.parseHtml(await readFixture("kimi.html"))), [
+    ["kimi_code_plus", 19, 15, "medium"],
+    ["kimi_code_allegretto", 39, 31, "medium"],
+    ["kimi_code_max", 99, 79, "medium"],
+    ["kimi_code_ultra", 199, 159, "medium"],
+  ]);
+  assert.deepEqual(summarize(windsurf.parseHtml(await readFixture("windsurf.html"))), [
+    ["windsurf_free", 0, null, "high"],
+    ["windsurf_pro", 20, null, "high"],
+    ["windsurf_max", 200, null, "high"],
+  ]);
+});
+
+test("Google, Kimi, and Devin parsers never trust a changed price they cannot verify", async () => {
+  const pages = {
+    "google.html": google.parseHtml,
+    "google-cards.html": google.parseHtml,
+    "kimi.html": kimi.parseHtml,
+    "windsurf.html": windsurf.parseHtml,
+  };
+  // [page, plan, original markup, replacement]
+  const changes: readonly (readonly [keyof typeof pages, string, string, string])[] = [
+    // Only one of several places changes.
+    ["google.html", "google_ai_pro", "$19.99/mo<", "$22/mo<"],
+    ["google.html", "google_ai_ultra_5x", "$99.99/mo<", "$89.99/mo<"],
+    ["google.html", "google_ai_ultra", '>$199.99</span></span> per', '>$220</span></span> per'],
+    ["windsurf.html", "windsurf_pro", "$20/month", "$24/month"],
+    // Units, currencies, promotions, and billing terms.
+    ["google.html", "google_ai_pro", "$19.99/mo<", "$22/mo per seat<"],
+    ["google-cards.html", "google_ai_pro", ">$19.99</span></span>/ month", ">$15.99</span></span>/ month for 90 days"],
+    ["google-cards.html", "google_ai_pro", ">$19.99</span></span>/ month", ">CA$22</span></span>/ month"],
+    ["google-cards.html", "google_ai_pro", "Get 4x higher usage access than Free", "billed annually"],
+    ["google-cards.html", "google_ai_ultra_5x", '418"><span class="price"><span class="price-amount">$99.99', '418"><span class="price"><span class="price-amount">CA$119.99'],
+    ["google-cards.html", "google_ai_ultra_5x", "5x higher usage limits vs. AI&nbsp;Pro<br>", "5x higher usage limits vs. AI&nbsp;Pro, billed annually<br>"],
+    ["google-cards.html", "google_ai_ultra_5x", '418"><span', '418">From <span'],
+    ["windsurf.html", "windsurf_pro", "$20/month", "$20/month per seat"],
+    ["google-cards.html", "google_ai_pro", '/ month</div><div class="_cardPricingSubtitle_1stk3_418">Get 4x', '/ month</div> for 90 days<div class="_cardPricingSubtitle_1stk3_418">Get 4x'],
+    ["windsurf.html", "windsurf_pro", "Full model availability", "Billed annually. Full model availability"],
+    ["windsurf.html", "windsurf_pro", "Full model availability and cloud agents", "Introductory price for new subscribers"],
+    ["windsurf.html", "windsurf_pro", '<a href="/signup" data-analytics-cta="pricing-header-pro"', '<p>Billed annually</p><a href="/signup" data-analytics-cta="pricing-header-pro"'],
+    ["windsurf.html", "windsurf_pro", '<a href="/signup" data-analytics-cta="pricing-header-pro"', 'Offer ends soon<a href="/signup" data-analytics-cta="pricing-header-pro"'],
+    ["windsurf.html", "windsurf_pro", 'pricing-header-pro"><span>Get Pro', 'pricing-header-pro"><span>Get Pro — 20% off'],
+    ["windsurf.html", "windsurf_pro", 'pricing-compare-pro"><span>Get Pro', 'pricing-compare-pro"><span>Get Pro — 20% off'],
+    ["windsurf.html", "windsurf_pro", '<span>Get Pro</span></a><div><ul><li>Features</li></ul>', '<span>Get Pro</span></a><div><ul><li>Features</li></ul><p>New subscribers only. Then renews at $20/mo.</p>'],
+    ["windsurf.html", "windsurf_pro", 'pricing-header-pro"', 'renamed"'],
+  ];
+  for (const [page, plan, from, to] of changes) {
+    const original = await readFixture(page);
+    assert.ok(original.includes(from), `${page} contains ${from}`);
+    const parsed = pages[page](original.replace(from, () => to));
+    assert.notEqual(
+      parsed.find((p) => p.template_id === plan)?.confidence,
+      "high",
+      `${page}: ${from} -> ${to}`
+    );
+  }
+
+  // A "Starting at:" price without an explicit 5x line does not identify a tier.
+  const cardsHtml = await readFixture("google-cards.html");
+  const ultraTiers = /(?<=418">)<span class="price"><span class="price-amount">\$99\.99.*?(?=<\/div>)/;
+  for (const withoutTier of [
+    cardsHtml.replace(ultraTiers, ""),
+    cardsHtml.replace(ultraTiers, (lines) => lines.slice(lines.indexOf("<br>") + 4)),
+  ]) {
+    assert.notEqual(withoutTier, cardsHtml);
+    assert.equal(
+      google.parseHtml(withoutTier).find((p) => p.template_id === "google_ai_ultra_5x"),
+      undefined
+    );
+  }
+
+  // Unrelated blocks elsewhere on the page are ignored.
+  const otherProduct = "<div><div>Pro</div><div>$24/month</div></div><h1>Other</h1>";
+  const devin = windsurf.parseHtml(otherProduct + (await readFixture("windsurf.html")));
+  assert.equal(devin.find((p) => p.template_id === "windsurf_pro")?.monthly_usd, 20);
+  assert.deepEqual(windsurf.parseHtml(otherProduct), []);
+
+  // Kimi: columns are identified by header, and the amounts must add up.
+  const kimiHtml = await readFixture("kimi.html");
+  for (const broken of [
+    kimiHtml.replace("<th>Monthly billing</th>", "<th>Price</th>"),
+    kimiHtml.replaceAll("$", "¥"),
+    kimiHtml.replace(/\$(\d+)\/month<\/td><td>(\S+)<\/td><td>\$(\d+)/g, "$$$3/month</td><td>$2</td><td>$$$1"),
+  ]) {
+    assert.notEqual(broken, kimiHtml);
+    assert.deepEqual(kimi.parseHtml(broken), []);
+  }
+});
+
+test("consistent price changes are applied, unverified ones are reported for review", async () => {
+  const devinHtml = (await readFixture("windsurf.html"))
+    .replace("<span>$20</span>", "<span>$24</span>")
+    .replace("$20/month", "$24/month");
+  const kimiHtml = (await readFixture("kimi.html")).replace("$39/month", "$45/month");
+  const results = await collectAllVendors(async (url) => {
+    const body =
+      url === windsurf.SOURCE_URL ? devinHtml : url === kimi.SOURCE_URL ? kimiHtml : null;
+    return body === null
+      ? { ok: false, status: "unreachable", url, httpStatus: null, body, reason: "offline" }
+      : { ok: true, status: "ok", url, httpStatus: 200, body, reason: null };
+  });
+
+  // Fixed baselines keep this test independent of future catalog price updates.
+  const files = (await loadProviderFiles(PROVIDERS_DIR))
+    .filter((f) => ["windsurf", "kimi_code"].includes(f.provider.provider_id))
+    .map((f) => ({
+      ...f,
+      plans: f.plans
+        .filter((p) => ["windsurf_pro", "kimi_code_allegretto"].includes(p.template_id))
+        .map((p) => {
+          const usd = p.template_id === "windsurf_pro" ? 20 : 39;
+          return {
+            ...p,
+            monthly_fee_micro_usd: usd * 1_000_000,
+            billing: { ...p.billing, monthly_usd: usd },
+          };
+        }),
+    }));
+  const { appliedChanges, dirtyProviderIds, notes } = applyCollectionResultsToProviders(
+    files,
+    results,
+    "2026-12-18T12:00:00.000Z"
+  );
+  assert.deepEqual(dirtyProviderIds, ["windsurf"]);
+  assert.equal(appliedChanges.length, 1);
+  assert.ok(appliedChanges[0]?.startsWith("windsurf_pro: $20 -> $24"));
+  assert.ok(
+    notes.some((n) => n.includes("kimi_code_allegretto needs a manual check")),
+    notes.join("\n")
+  );
+
+  // Contradicting prices are reported even if the first one matches the catalog.
+  const disputed = applyCollectionResultsToProviders(
+    files,
+    [
+      {
+        vendor_id: windsurf.VENDOR_ID,
+        provider_id: windsurf.PROVIDER_ID,
+        url: windsurf.SOURCE_URL,
+        status: "ok",
+        httpStatus: 200,
+        extracted: windsurf.parseHtml(
+          (await readFixture("windsurf.html")).replace("<span>$20</span>", "<span>$24</span>")
+        ),
+        note: "",
+      },
+    ],
+    "2026-12-18T12:00:00.000Z"
+  );
+  assert.deepEqual(disputed.appliedChanges, []);
+  assert.ok(
+    disputed.notes.some((n) => n.includes("windsurf_pro needs a manual check") && n.includes("conflicting prices") && n.includes("$24")),
+    disputed.notes.join("\n")
   );
 });
 
