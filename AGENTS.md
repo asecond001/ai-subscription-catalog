@@ -17,7 +17,7 @@ This document defines the engineering standards, data compliance rules, and rele
 
 ## 3. Compliance & Anti-Bot Redlines
 
-1. **Public Unauthenticated Pages Only**: Collectors only fetch publicly documented vendor pricing and quota documentation pages using standard HTTP `GET` requests with an honest `User-Agent`.
+1. **Public Unauthenticated Pages Only**: Collectors only fetch publicly documented vendor pricing and quota documentation pages using standard HTTP `GET` requests with an honest `User-Agent`. If a public pricing page contains no prices itself, collectors may instead read the vendor's own read-only price data that the page loads for visitors without signing in, under the same rules and only where `robots.txt` allows it.
 2. **Immediate Stop on Anti-Bot / Rate Limits**: On HTTP `401`, `403`, `429`, `503` or any CAPTCHA / Cloudflare Turnstile challenge body, collectors MUST immediately return `challenged_or_blocked` and preserve the existing curated baseline. Never bypass CAPTCHAs, rotate proxies, spoof browsers, or scrape authenticated endpoints.
 3. **Zero Fabricated Precision**: Distinguish official pricing (`official_page`), official quota/credit docs (`official_doc` / `official_credits`), and reference estimates (`reference_estimate`) explicitly via `verification`.
 

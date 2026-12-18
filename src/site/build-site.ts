@@ -499,7 +499,7 @@ function renderExplorerHtml(catalog: SubscriptionCatalogDocument): string {
     </div>
 
     <footer class="footer">
-      <span>MIT License · Built for TokenTracker &amp; open AI observability tools</span>
+      <span>MIT License · Built for TokenVane &amp; open AI observability tools</span>
       <span id="footer-count" class="num"></span>
     </footer>
   </main>
@@ -514,7 +514,7 @@ function renderExplorerHtml(catalog: SubscriptionCatalogDocument): string {
         { label: "GitHub Pages", url: "https://asecond001.github.io/ai-subscription-catalog/v1/plans.json" },
         { label: "jsDelivr CDN", url: "https://cdn.jsdelivr.net/gh/asecond001/ai-subscription-catalog@main/catalog/subscription-plans.json" },
         { label: "GitHub Raw", url: "https://raw.githubusercontent.com/asecond001/ai-subscription-catalog/main/catalog/subscription-plans.json" },
-        { label: "TokenTracker Slice", url: "https://raw.githubusercontent.com/asecond001/ai-subscription-catalog/main/catalog/tokentracker-templates.json" }
+        { label: "TokenVane Slice", url: "https://raw.githubusercontent.com/asecond001/ai-subscription-catalog/main/catalog/tokentracker-templates.json" }
       ];
 
       const state = {
@@ -611,7 +611,7 @@ function renderExplorerHtml(catalog: SubscriptionCatalogDocument): string {
         el.innerHTML =
           '<span>Providers: <strong class="num">' + esc(stats.provider_count) + '</strong></span>' +
           '<span>Plans: <strong class="num">' + esc(stats.plan_count) + '</strong> (<span class="num">' + esc(stats.active_plan_count) + '</span> active)</span>' +
-          '<span>TokenTracker Templates: <strong class="num">' + esc(stats.tokentracker_template_count) + '</strong></span>' +
+          '<span>TokenVane Templates: <strong class="num">' + esc(stats.tokentracker_template_count) + '</strong></span>' +
           '<span>Hash: <strong class="num">' + esc((catalog.content_hash || "").slice(0, 12)) + '</strong></span>' +
           '<span>Updated: <strong class="num">' + esc((catalog.generated_at || "").slice(0, 10)) + '</strong></span>';
       }
@@ -669,7 +669,7 @@ function renderExplorerHtml(catalog: SubscriptionCatalogDocument): string {
                 '<tbody>' + rows + '</tbody>' +
               '</table>' +
               '<div class="detail-actions">' +
-                '<button type="button" class="btn" data-copy-tt="' + esc(plan.template_id) + '">Copy TokenTracker JSON</button>' +
+                '<button type="button" class="btn" data-copy-tt="' + esc(plan.template_id) + '">Copy TokenVane JSON</button>' +
                 '<button type="button" class="btn" data-copy-full="' + esc(plan.template_id) + '">Copy Full Plan JSON</button>' +
                 '<a class="btn" href="' + esc(plan.official_pricing_url) + '" target="_blank" rel="noreferrer">Official Pricing ↗</a>' +
                 (plan.official_limits_url ? '<a class="btn" href="' + esc(plan.official_limits_url) + '" target="_blank" rel="noreferrer">Quota Docs ↗</a>' : '') +
