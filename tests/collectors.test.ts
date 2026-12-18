@@ -134,15 +134,15 @@ test("vendor HTML parsers extract monthly USD prices and ignore annual totals", 
   );
 
   const minimaxParsed = minimax.parseHtml(await readFixture("minimax.html"));
-  assert.equal(
-    minimaxParsed.find((p) => p.template_id === "minimax_coding_plus")
-      ?.monthly_usd,
-    7
-  );
-  assert.equal(
-    minimaxParsed.find((p) => p.template_id === "minimax_token_plan")
-      ?.monthly_usd,
-    49
+  // Reported for review only: the live page has no server-rendered prices to verify against.
+  assert.deepEqual(
+    minimaxParsed.map((p) => [p.template_id, p.monthly_usd, p.confidence]),
+    [
+      ["minimax_m_plan_go", 22, "medium"],
+      ["minimax_m_plan_explore", 55, "medium"],
+      ["minimax_m_plan_build", 132, "medium"],
+      ["minimax_m_plan_scale", 200, "medium"],
+    ]
   );
 
   // Cursor fixture intentionally lists $80/yr and $6.67/mo billed annually BEFORE $8/mo
@@ -188,8 +188,8 @@ test("vendor HTML parsers extract monthly USD prices and ignore annual totals", 
     20
   );
   assert.equal(
-    windsurfParsed.find((p) => p.template_id === "windsurf_teams"),
-    undefined
+    windsurfParsed.find((p) => p.template_id === "windsurf_teams")?.monthly_usd,
+    80
   );
 });
 
@@ -216,15 +216,16 @@ test("Google, Kimi, and Devin parsers read every listed plan", async () => {
     );
   }
   assert.deepEqual(summarize(kimi.parseHtml(await readFixture("kimi.html"))), [
-    ["kimi_code_plus", 19, 15, "medium"],
-    ["kimi_code_allegretto", 39, 31, "medium"],
-    ["kimi_code_max", 99, 79, "medium"],
-    ["kimi_code_ultra", 199, 159, "medium"],
+    ["kimi_code_plus", 19, 15, "high"],
+    ["kimi_code_allegretto", 39, 31, "high"],
+    ["kimi_code_max", 99, 79, "high"],
+    ["kimi_code_ultra", 199, 159, "high"],
   ]);
   assert.deepEqual(summarize(windsurf.parseHtml(await readFixture("windsurf.html"))), [
     ["windsurf_free", 0, null, "high"],
     ["windsurf_pro", 20, null, "high"],
     ["windsurf_max", 200, null, "high"],
+    ["windsurf_teams", 80, null, "high"],
   ]);
 });
 
@@ -260,6 +261,15 @@ test("Google, Kimi, and Devin parsers never trust a changed price they cannot ve
     ["windsurf.html", "windsurf_pro", 'pricing-compare-pro"><span>Get Pro', 'pricing-compare-pro"><span>Get Pro — 20% off'],
     ["windsurf.html", "windsurf_pro", '<span>Get Pro</span></a><div><ul><li>Features</li></ul>', '<span>Get Pro</span></a><div><ul><li>Features</li></ul><p>New subscribers only. Then renews at $20/mo.</p>'],
     ["windsurf.html", "windsurf_pro", 'pricing-header-pro"', 'renamed"'],
+    // Teams: only the known flat-fee wording and the known per-user feature are accepted.
+    ["windsurf.html", "windsurf_teams", "$80/month", "$90/month"],
+    ["windsurf.html", "windsurf_teams", "for up to 100 members", "per member"],
+    ["windsurf.html", "windsurf_teams", "for up to 100 members", "for up to 5 members"],
+    ["windsurf.html", "windsurf_teams", "Recommended", "Limited time"],
+    ["windsurf.html", "windsurf_teams", "Centralized billing", "$80 per user"],
+    ["windsurf.html", "windsurf_teams", "in Free mode per user", "in Free mode per user, billed annually"],
+    ["kimi.html", "kimi_code_allegretto", "$39/month", "$45/month for 3 months"],
+    ["kimi.html", "kimi_code_allegretto", "$39/month", "¥199/month"],
   ];
   for (const [page, plan, from, to] of changes) {
     const original = await readFixture(page);
@@ -309,23 +319,32 @@ test("consistent price changes are applied, unverified ones are reported for rev
     .replace("<span>$20</span>", "<span>$24</span>")
     .replace("$20/month", "$24/month");
   const kimiHtml = (await readFixture("kimi.html")).replace("$39/month", "$45/month");
+  const minimaxHtml = (await readFixture("minimax.html")).replace("$55", "$60");
   const results = await collectAllVendors(async (url) => {
     const body =
-      url === windsurf.SOURCE_URL ? devinHtml : url === kimi.SOURCE_URL ? kimiHtml : null;
+      new Map([
+        [windsurf.SOURCE_URL, devinHtml],
+        [kimi.SOURCE_URL, kimiHtml],
+        [minimax.SOURCE_URL, minimaxHtml],
+      ]).get(url) ?? null;
     return body === null
       ? { ok: false, status: "unreachable", url, httpStatus: null, body, reason: "offline" }
       : { ok: true, status: "ok", url, httpStatus: 200, body, reason: null };
   });
 
   // Fixed baselines keep this test independent of future catalog price updates.
+  const baselineUsd = new Map([
+    ["windsurf_pro", 20],
+    ["kimi_code_allegretto", 39],
+    ["minimax_m_plan_explore", 55],
+  ]);
   const files = (await loadProviderFiles(PROVIDERS_DIR))
-    .filter((f) => ["windsurf", "kimi_code"].includes(f.provider.provider_id))
     .map((f) => ({
       ...f,
       plans: f.plans
-        .filter((p) => ["windsurf_pro", "kimi_code_allegretto"].includes(p.template_id))
+        .filter((p) => baselineUsd.has(p.template_id))
         .map((p) => {
-          const usd = p.template_id === "windsurf_pro" ? 20 : 39;
+          const usd = baselineUsd.get(p.template_id) ?? 0;
           return {
             ...p,
             monthly_fee_micro_usd: usd * 1_000_000,
@@ -338,11 +357,12 @@ test("consistent price changes are applied, unverified ones are reported for rev
     results,
     "2026-12-18T12:00:00.000Z"
   );
-  assert.deepEqual(dirtyProviderIds, ["windsurf"]);
-  assert.equal(appliedChanges.length, 1);
-  assert.ok(appliedChanges[0]?.startsWith("windsurf_pro: $20 -> $24"));
+  assert.deepEqual(dirtyProviderIds, ["kimi_code", "windsurf"]);
+  assert.equal(appliedChanges.length, 2);
+  assert.ok(appliedChanges[0]?.startsWith("kimi_code_allegretto: $39 -> $45"));
+  assert.ok(appliedChanges[1]?.startsWith("windsurf_pro: $20 -> $24"));
   assert.ok(
-    notes.some((n) => n.includes("kimi_code_allegretto needs a manual check")),
+    notes.some((n) => n.includes("minimax_m_plan_explore needs a manual check")),
     notes.join("\n")
   );
 

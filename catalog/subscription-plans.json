@@ -2,13 +2,13 @@
   "$schema": "https://asecond001.github.io/ai-subscription-catalog/schemas/subscription-plans.schema.json",
   "schema_version": "1.0.0",
   "catalog_id": "ai-subscription-catalog",
-  "generated_at": "2026-11-16T12:18:23.577Z",
-  "content_hash": "3111a5e99a949422dc4edc6f513740e48fd23eab815913009cdaf30279c047b5",
+  "generated_at": "2026-12-18T11:25:00.234Z",
+  "content_hash": "ffb317655cf8072d1ae97ce2c30aad72431ce3514937a022366320b5da686d37",
   "stats": {
     "provider_count": 10,
-    "plan_count": 41,
-    "active_plan_count": 40,
-    "tokentracker_template_count": 40
+    "plan_count": 45,
+    "active_plan_count": 41,
+    "tokentracker_template_count": 44
   },
   "providers": [
     {
@@ -58,7 +58,7 @@
       "display_name": "Kimi Code",
       "vendor_name": "Moonshot AI",
       "category": "cli_agent",
-      "official_pricing_url": "https://www.kimi.com/membership",
+      "official_pricing_url": "https://www.kimi.ai/help/membership/membership-pricing",
       "official_docs_url": "https://www.kimi.com/code",
       "quota_observation_modes": [
         "official_api",
@@ -72,8 +72,8 @@
       "display_name": "MiniMax Code",
       "vendor_name": "MiniMax",
       "category": "coding_plan",
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_docs_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_docs_url": "https://platform.minimax.io/docs/m-plan/intro",
       "quota_observation_modes": [
         "official_api",
         "local_log",
@@ -999,7 +999,7 @@
     {
       "template_id": "kimi_code_plus",
       "provider_id": "kimi_code",
-      "plan_name": "Kimi Plus (Moderato)",
+      "plan_name": "Kimi Plus",
       "monthly_fee_micro_usd": 19000000,
       "windows": [
         {
@@ -1009,16 +1009,6 @@
           "rolling": true,
           "unit": "micro_usd",
           "limit_value": 8000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 40000000,
           "warning_percent": 80,
           "critical_percent": 95
         },
@@ -1033,8 +1023,8 @@
           "critical_percent": 95
         }
       ],
-      "description": "Kimi Plus / Moderato 个人订阅（含 5h 滚动、7d 周与 30d 月度限额）",
-      "description_en": "Moonshot AI Kimi Plus (Moderato) subscription with 5h rolling, 7d weekly, and 30d monthly windows.",
+      "description": "Kimi Plus 个人订阅（含 5h 滚动限额与 30d 月度共享额度，无周限额；额度数值为估算）",
+      "description_en": "Moonshot AI Kimi Plus entry membership: 5h rolling Kimi Code limit plus a shared monthly credit pool, no weekly limit. Window values are estimates.",
       "vendor_id": "moonshot",
       "tier": "plus",
       "status": "active",
@@ -1044,27 +1034,27 @@
       "billing": {
         "monthly_usd": 19,
         "annual_monthly_usd": 15,
-        "monthly_cny": 49,
+        "monthly_cny": 99,
         "per_seat": false
       },
       "multiplier_vs_base": 1,
       "highlights": [
-        "Kimi Code CLI access & official quota API sync",
-        "5h, 7d, and 30d multi-window rate governance",
-        "Moderato international / CNY regional plans"
+        "Kimi Code and Agent Swarm included",
+        "2 parallel Agent tasks",
+        "5h rolling limit and shared monthly credits, no weekly limit"
       ],
-      "official_pricing_url": "https://www.kimi.com/membership",
-      "official_limits_url": "https://www.kimi.com/code",
+      "official_pricing_url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "official_limits_url": "https://www.kimi.ai/help/membership/membership-overview",
       "verification": {
         "price_source": "official_page",
         "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {
       "template_id": "kimi_code_allegretto",
       "provider_id": "kimi_code",
-      "plan_name": "Kimi Pro (Allegretto)",
+      "plan_name": "Kimi Pro",
       "monthly_fee_micro_usd": 39000000,
       "windows": [
         {
@@ -1078,28 +1068,18 @@
           "critical_percent": 95
         },
         {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 125000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
           "window_id": "30d",
           "label": "30d 月度限额",
           "duration_hours": 720,
           "rolling": false,
           "unit": "micro_usd",
-          "limit_value": 400000000,
+          "limit_value": 240000000,
           "warning_percent": 80,
           "critical_percent": 95
         }
       ],
-      "description": "Kimi Pro / Allegretto 进阶编码会员（含 5h 滚动、7d 周与 30d 月度限额）",
-      "description_en": "Moonshot AI Kimi Pro (Allegretto) advanced coding tier with doubled agent credits.",
+      "description": "Kimi Pro 进阶会员（含 5h 滚动限额与 30d 月度共享额度，无周限额；额度数值为估算）",
+      "description_en": "Moonshot AI Kimi Pro membership with 2x Agent credits: 5h rolling Kimi Code limit plus a shared monthly credit pool, no weekly limit. Window values are estimates.",
       "vendor_id": "moonshot",
       "tier": "pro",
       "status": "active",
@@ -1109,27 +1089,27 @@
       "billing": {
         "monthly_usd": 39,
         "annual_monthly_usd": 31,
-        "monthly_cny": 99,
+        "monthly_cny": 199,
         "per_seat": false
       },
-      "multiplier_vs_base": 3,
+      "multiplier_vs_base": 2,
       "highlights": [
-        "Expanded Kimi Code daily & weekly allotment",
-        "Official quota API synchronization",
-        "Doubled agent credits over Plus"
+        "2x Agent credits",
+        "Goal Mode and a dedicated Kimi Claw",
+        "5h rolling limit and shared monthly credits, no weekly limit"
       ],
-      "official_pricing_url": "https://www.kimi.com/membership",
-      "official_limits_url": "https://www.kimi.com/code",
+      "official_pricing_url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "official_limits_url": "https://www.kimi.ai/help/membership/membership-overview",
       "verification": {
         "price_source": "official_page",
         "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {
       "template_id": "kimi_code_max",
       "provider_id": "kimi_code",
-      "plan_name": "Kimi Max (Allegro)",
+      "plan_name": "Kimi Max",
       "monthly_fee_micro_usd": 99000000,
       "windows": [
         {
@@ -1143,12 +1123,57 @@
           "critical_percent": 95
         },
         {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
+          "window_id": "30d",
+          "label": "30d 月度限额",
+          "duration_hours": 720,
+          "rolling": false,
+          "unit": "micro_usd",
+          "limit_value": 600000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "Kimi Max 高用量会员（含 5h 滚动限额与 30d 月度共享额度，无周限额；额度数值为估算）",
+      "description_en": "Moonshot AI Kimi Max high-usage membership with 5x Agent credits: 5h rolling Kimi Code limit plus a shared monthly credit pool, no weekly limit. Window values are estimates.",
+      "vendor_id": "moonshot",
+      "tier": "max",
+      "status": "active",
+      "compatibility_tags": [
+        "tokentracker-v0.2.4"
+      ],
+      "billing": {
+        "monthly_usd": 99,
+        "annual_monthly_usd": 79,
+        "monthly_cny": 699,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 5,
+      "highlights": [
+        "5x Agent credits",
+        "4 parallel Agent tasks",
+        "5h rolling limit and shared monthly credits, no weekly limit"
+      ],
+      "official_pricing_url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "official_limits_url": "https://www.kimi.ai/help/membership/membership-overview",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "kimi_code_ultra",
+      "provider_id": "kimi_code",
+      "plan_name": "Kimi Ultra",
+      "monthly_fee_micro_usd": 199000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
           "rolling": true,
           "unit": "micro_usd",
-          "limit_value": 375000000,
+          "limit_value": 180000000,
           "warning_percent": 80,
           "critical_percent": 95
         },
@@ -1163,73 +1188,8 @@
           "critical_percent": 95
         }
       ],
-      "description": "Kimi Max / Allegro 高并发编码会员（含 5h 滚动、7d 周与 30d 月度限额）",
-      "description_en": "Moonshot AI Kimi Max (Allegro) high-concurrency plan unlocking Agent Swarm and 1M context.",
-      "vendor_id": "moonshot",
-      "tier": "max",
-      "status": "active",
-      "compatibility_tags": [
-        "tokentracker-v0.2.4"
-      ],
-      "billing": {
-        "monthly_usd": 99,
-        "annual_monthly_usd": 79,
-        "monthly_cny": 399,
-        "per_seat": false
-      },
-      "multiplier_vs_base": 10,
-      "highlights": [
-        "Agent Swarm parallel execution",
-        "1M-token long-context coding",
-        "Official 5h / 7d / 30d quota sync"
-      ],
-      "official_pricing_url": "https://www.kimi.com/membership",
-      "official_limits_url": "https://www.kimi.com/code",
-      "verification": {
-        "price_source": "official_page",
-        "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
-      }
-    },
-    {
-      "template_id": "kimi_code_ultra",
-      "provider_id": "kimi_code",
-      "plan_name": "Kimi Ultra (Vivace)",
-      "monthly_fee_micro_usd": 199000000,
-      "windows": [
-        {
-          "window_id": "5h",
-          "label": "5h 滚动窗口",
-          "duration_hours": 5,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 180000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 900000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
-          "window_id": "30d",
-          "label": "30d 月度限额",
-          "duration_hours": 720,
-          "rolling": false,
-          "unit": "micro_usd",
-          "limit_value": 2800000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        }
-      ],
-      "description": "Kimi Ultra / Vivace 旗舰编码会员（含 5h 滚动、7d 周与 30d 月度限额）",
-      "description_en": "Moonshot AI Kimi Ultra (Vivace) flagship tier with maximum Swarm concurrency and quota limits.",
+      "description": "Kimi Ultra 旗舰会员（含 5h 滚动限额与 30d 月度共享额度，无周限额；额度数值为估算）",
+      "description_en": "Moonshot AI Kimi Ultra flagship membership with 10x Agent credits: 5h rolling Kimi Code limit plus a shared monthly credit pool, no weekly limit. Window values are estimates.",
       "vendor_id": "moonshot",
       "tier": "ultra",
       "status": "active",
@@ -1242,18 +1202,18 @@
         "monthly_cny": 1399,
         "per_seat": false
       },
-      "multiplier_vs_base": 23,
+      "multiplier_vs_base": 10,
       "highlights": [
-        "Highest Kimi Code concurrency & throughput",
-        "Full Swarm & Goal mode allowances",
-        "Official 5h / 7d / 30d quota sync"
+        "10x Agent credits, twice the Max allowance",
+        "4 parallel Agent tasks",
+        "5h rolling limit and shared monthly credits, no weekly limit"
       ],
-      "official_pricing_url": "https://www.kimi.com/membership",
-      "official_limits_url": "https://www.kimi.com/code",
+      "official_pricing_url": "https://www.kimi.ai/help/membership/membership-pricing",
+      "official_limits_url": "https://www.kimi.ai/help/membership/membership-overview",
       "verification": {
         "price_source": "official_page",
         "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {
@@ -1293,11 +1253,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Coding Plus 基础编码套餐参考窗口",
-      "description_en": "MiniMax Coding Plus entry coding subscription compatible with Claude Code and OpenCode.",
+      "description": "MiniMax Coding Plus 基础编码套餐参考窗口（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Plus entry coding subscription compatible with Claude Code and OpenCode. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "plus",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": [
         "tokentracker-v0.2.4"
       ],
@@ -1313,10 +1273,10 @@
         "Compatible with Claude Code, Cursor & OpenCode",
         "5h rolling + 7d + 30d reference windows"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
       "verification": {
-        "price_source": "official_page",
+        "price_source": "curated_baseline",
         "quota_source": "reference_estimate",
         "last_verified_at": "2026-11-16T00:00:00Z"
       }
@@ -1358,11 +1318,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Coding Pro 编码订阅参考窗口（支持官方 Coding Plan 额度接口自动同步）",
-      "description_en": "MiniMax Coding Pro subscription with official Coding Plan quota API auto-sync.",
+      "description": "MiniMax Coding Pro 编码订阅参考窗口（支持官方 Coding Plan 额度接口自动同步）（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Pro subscription with official Coding Plan quota API auto-sync. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "pro",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": [
         "tokentracker-v0.2.4"
       ],
@@ -1378,10 +1338,10 @@
         "Expanded 5h & 7d multi-turn coding quota",
         "Drop-in Anthropic/OpenAI compatible endpoint"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
       "verification": {
-        "price_source": "official_page",
+        "price_source": "curated_baseline",
         "quota_source": "reference_estimate",
         "last_verified_at": "2026-11-16T00:00:00Z"
       }
@@ -1413,11 +1373,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Token Plan 按 Token 计量订阅参考模板",
-      "description_en": "MiniMax Coding Max / Token Plan measured directly in tokens across 5h and 30d windows.",
+      "description": "MiniMax Token Plan 按 Token 计量订阅参考模板（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Max / Token Plan measured directly in tokens across 5h and 30d windows. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "max",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": [
         "tokentracker-v0.2.4"
       ],
@@ -1433,12 +1393,217 @@
         "Official Coding Plan API integration",
         "Built for long-context agentic coding"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "verification": {
+        "price_source": "curated_baseline",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-11-16T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_go",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Go",
+      "monthly_fee_micro_usd": 22000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 26400000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 132000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Go 入门档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Go: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "entry",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 22,
+        "annual_monthly_usd": 18.33,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 1,
+      "highlights": [
+        "Text, image, and speech models; no video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
       "verification": {
         "price_source": "official_page",
-        "quota_source": "official_doc",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_explore",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Explore",
+      "monthly_fee_micro_usd": 55000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 79200000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 396000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Explore 日常使用档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Explore: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "plus",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 55,
+        "annual_monthly_usd": 45.83,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 3,
+      "highlights": [
+        "3x Go usage",
+        "Adds H3 video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_build",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Build",
+      "monthly_fee_micro_usd": 132000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 198000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 990000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Build 高频使用档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Build: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "pro",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 132,
+        "annual_monthly_usd": 110,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 7.5,
+      "highlights": [
+        "7.5x Go usage",
+        "Adds H3 video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_scale",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Scale",
+      "monthly_fee_micro_usd": 200000000,
+      "windows": [
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 1518000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Scale 重度使用档（仅 7d 周额度，无 5h 限额；额度数值为估算）",
+      "description_en": "MiniMax M Plan Scale: weekly limit only, no 5-hour limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "max",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 200,
+        "annual_monthly_usd": 166.67,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 11.5,
+      "highlights": [
+        "11.5x Go usage",
+        "Adds H3 video generation",
+        "Weekly limit only, no 5-hour limit",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {
@@ -2272,53 +2437,43 @@
       "template_id": "windsurf_teams",
       "provider_id": "windsurf",
       "plan_name": "Windsurf Teams",
-      "monthly_fee_micro_usd": 40000000,
+      "monthly_fee_micro_usd": 80000000,
       "windows": [
         {
-          "window_id": "24h",
-          "label": "24h 日额度",
-          "duration_hours": 24,
+          "window_id": "30d",
+          "label": "30d 团队共享额度",
+          "duration_hours": 720,
           "rolling": false,
           "unit": "micro_usd",
-          "limit_value": 25000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 125000000,
+          "limit_value": 80000000,
           "warning_percent": 80,
           "critical_percent": 95
         }
       ],
-      "description": "Windsurf Teams 团队席位订阅（按席位计费、集中账单与团队分析看板）",
-      "description_en": "Windsurf Teams per-seat workspace subscription with centralized billing and admin analytics.",
+      "description": "Windsurf Teams（Devin Teams）团队订阅：整队固定月费，最多 100 人，月费全额转为团队共享用量额度",
+      "description_en": "Windsurf (now Devin) Teams: flat monthly team fee for up to 100 members, added in full to a shared on-demand credit pool.",
       "vendor_id": "windsurf",
       "tier": "team",
       "status": "active",
       "compatibility_tags": [],
       "billing": {
-        "monthly_usd": 40,
+        "monthly_usd": 80,
         "annual_monthly_usd": null,
         "monthly_cny": null,
-        "per_seat": true
+        "per_seat": false
       },
-      "multiplier_vs_base": 2.08,
+      "multiplier_vs_base": null,
       "highlights": [
-        "Centralized team billing & admin dashboard",
-        "Team usage analytics & priority support",
-        "Expanded daily/weekly Cascade quotas"
+        "Flat team fee for up to 100 members, no per-seat price",
+        "80 USD of shared on-demand credits added each month",
+        "No per-member daily or weekly allowance; unused credits roll over"
       ],
-      "official_pricing_url": "https://windsurf.com/pricing",
-      "official_limits_url": "https://docs.windsurf.com/windsurf/accounts/usage",
+      "official_pricing_url": "https://devin.ai/pricing",
+      "official_limits_url": "https://docs.devin.ai/admin/billing/self-serve",
       "verification": {
         "price_source": "official_page",
-        "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "quota_source": "official_credits",
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {

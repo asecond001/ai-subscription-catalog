@@ -14,7 +14,7 @@ Open-source registries such as `models.dev` and `LiteLLM` maintain per-token API
 
 `ai-subscription-catalog` fills that gap for desktop/mobile usage trackers (including [TokenTracker](https://github.com/asecond001/TokenTracker)) with:
 
-1. **100% Lossless `TokenTracker` `v0.2.4` Compatibility**: Preserves all **23** built-in `TokenTracker` templates across 7 providers (`claude_code`, `codex`, `antigravity`, `kimi_code`, `minimax_code`, `qcode`, `workbuddy`), plus extended mainstream AI coding IDEs & agents (`cursor`, `github_copilot`, `windsurf`) and newer OpenAI Pro tiers (`codex_pro_100`, `codex_pro_500`) — **10 providers, 41 plans total** (`40` active, `1` legacy).
+1. **100% Lossless `TokenTracker` `v0.2.4` Compatibility**: Preserves all **23** built-in `TokenTracker` templates across 7 providers (`claude_code`, `codex`, `antigravity`, `kimi_code`, `minimax_code`, `qcode`, `workbuddy`), plus extended mainstream AI coding IDEs & agents (`cursor`, `github_copilot`, `windsurf`) and newer OpenAI Pro tiers (`codex_pro_100`, `codex_pro_500`) — **10 providers, 45 plans total** (`41` active, `4` legacy).
 2. **Zero-Key Static Endpoints**: Distributed via GitHub Pages, jsDelivr CDN, and GitHub Raw with deterministic `content_hash` values so clients can skip unchanged reloads.
 3. **Dual-Gate Unattended Sync**: Daily GitHub Actions cron fetches public vendor pricing pages respectfully (immediately halting on `403`/`429`/Cloudflare challenges), validates every change against JSON Schema Draft 2020-12 + domain invariants, and routes anomalous or structural shifts (`>35%` price jump, paid dropping to zero, added/removed plans) to a review PR instead of auto-merging.
 
@@ -34,20 +34,20 @@ Open-source registries such as `models.dev` and `LiteLLM` maintain per-token API
 
 ---
 
-## Covered Providers (10 Providers · 41 Plans)
+## Covered Providers (10 Providers · 45 Plans)
 
 | Provider ID | Display Name | Plans | Quota Windows | Provenance / Modes |
 | :--- | :--- | ---: | :--- | :--- |
 | `claude_code` | Claude Code (Anthropic) | 4 | `5h` rolling, `7d` weekly, `30d` monthly | `local_log`, `otlp`, `local_estimation` |
 | `codex` | Codex / ChatGPT (OpenAI) | 5 | `5h` rolling, `7d` weekly | `local_log`, `otlp`, `local_estimation` |
 | `antigravity` | Antigravity / Google AI | 6 | `5h` rolling, `7d` weekly | `local_log`, `local_estimation` |
-| `kimi_code` | Kimi Code (Moonshot AI) | 4 | `5h` rolling, `7d` weekly, `30d` monthly | `official_api`, `local_log`, `local_estimation` |
-| `minimax_code` | MiniMax Code | 3 | `5h` rolling, `7d` weekly, `30d` monthly (`micro_usd` & `tokens`) | `official_api`, `local_log`, `local_estimation` |
+| `kimi_code` | Kimi Code (Moonshot AI) | 4 | `5h` rolling, `30d` monthly | `official_api`, `local_log`, `local_estimation` |
+| `minimax_code` | MiniMax Code | 7 | `5h` rolling, `7d` weekly (M Plan); `30d` monthly and `tokens` on the 3 legacy plans | `official_api`, `local_log`, `local_estimation` |
 | `qcode` | QCode | 2 | `24h` daily, `30d` monthly | `official_api`, `local_log`, `local_estimation` |
 | `workbuddy` | Workbuddy | 1 | `5h` rolling, `30d` monthly | `local_log`, `local_estimation` |
 | `cursor` | Cursor | 6 | `7d` weekly, `30d` monthly (incl. legacy Pro) | `local_estimation` |
 | `github_copilot` | GitHub Copilot | 6 | `30d` monthly (AI Credits: `0.01 USD/credit`) | `local_estimation` |
-| `windsurf` | Windsurf | 4 | `24h` daily, `7d` weekly | `local_estimation` |
+| `windsurf` | Windsurf | 4 | `24h` daily, `7d` weekly; `30d` shared credits (Teams) | `local_estimation` |
 
 ---
 

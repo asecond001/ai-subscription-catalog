@@ -17,6 +17,7 @@ export const PROVIDER_ID = "kimi_code";
 export const SOURCE_URL =
   "https://www.kimi.ai/help/membership/membership-pricing";
 
+// The template IDs predate the current plan names ("allegretto" is today's Pro).
 const PLANS: ReadonlyMap<string, string> = new Map([
   ["Plus", "kimi_code_plus"],
   ["Pro", "kimi_code_allegretto"],
@@ -83,12 +84,8 @@ export function parseHtml(html: string): ExtractedPlanPrice[] {
     }
   }
 
-  // The page lists the current plans, which have no weekly limit, while the catalog
-  // entries carry legacy (Moderato to Vivace) names and weekly windows. Until the entries
-  // are assigned to one generation, prices are reported for review and never applied.
   return resolvePriceSightings(sightings).map((plan) => ({
     ...plan,
-    confidence: "medium" as const,
     annual_monthly_usd: annualByPlan.get(plan.template_id) ?? null,
   }));
 }
