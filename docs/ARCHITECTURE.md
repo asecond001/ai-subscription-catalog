@@ -14,7 +14,7 @@ Current real-time snapshot of the repository structure, build pipeline, validati
 - `src/validator/schema-validator.ts` — Gate 1 (`validateCatalog`): Ajv Draft 2020-12 validation + domain invariants + `TokenTracker` `v0.2.4` ID lock.
 - `src/validator/diff-guard.ts` — Gate 2 (`classifyCatalogDiff`): classifies diffs as `unchanged`, `safe_minor_update`, `requires_review`, or `rejected`, and formats Markdown diff summaries.
 - `src/collectors/http.ts` — HTTP fetcher with 10s timeout, 4 MiB body cap, honest `User-Agent`, and immediate stop on `401`/`403`/`429`/`503` or Cloudflare/CAPTCHA challenge markers.
-- `src/collectors/html-utils.ts` — Cheerio heading/card-scoped monthly USD extractor that separates monthly fees from annual-total (`.../yr`) or annual-discounted strings.
+- `src/collectors/html-utils.ts` — Cheerio heading/card-scoped monthly USD extractor that separates monthly fees from annual-total (`.../yr`) or annual-discounted strings, and marks standard monthly fees recognized as entry prices (`From $X`, `Starting at $X`, `Starts at $X`, `As low as $X`) as `medium` confidence, which is recorded in `sync-report.json` but never applied to a specific tier.
 - `src/collectors/vendors/*.ts` — Vendor parsers for Anthropic, OpenAI, Google, Kimi, MiniMax, Cursor, GitHub Copilot, and Windsurf.
 - `src/collectors/index.ts` — Concurrent vendor runner and high-confidence price updater.
 - `src/site/build-site.ts` — Emits static `dist/` explorer (`index.html`, `subscription-plans.json`, `v1/plans.json`, `v1/tokentracker-templates.json`, `v1/providers.json`, `schemas/subscription-plans.schema.json`, `.nojekyll`).

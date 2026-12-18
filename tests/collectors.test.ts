@@ -212,6 +212,84 @@ test("HTTP fetcher stops immediately on 403 and Cloudflare Turnstile challenge p
   assert.equal(resChal.status, "challenged_or_blocked");
 });
 
+test("'From $X' entry prices never overwrite a specific plan tier", async () => {
+  // Mirrors the live ChatGPT pricing page: one Pro card covers the Pro 100/200/500 tiers.
+  const proCard = (priceHtml: string): string =>
+    `<div><h3>Pro</h3><p>Maximize your productivity</p>${priceHtml}<ul><li>Your choice of 3 usage tiers</li><li>Up to $500 in monthly API credits to build your own apps and agents.</li></ul></div>`;
+
+  const entryPrices: readonly (readonly [string, number])[] = [
+    ["<div><span>From</span><span><span>$180</span><span>/ month</span></span></div>", 180],
+    ["<span>from</span><span>$180/month</span>", 180],
+    ["<p>FROM $180/month</p>", 180],
+    ["<p>Starting At $180/month</p>", 180],
+    ["<p>STARTS AT US$180/month</p>", 180],
+    ["<p>As low as</p><p><span>$</span><span>180</span><span>/month</span></p>", 180],
+    ["<p>From $1,200.50/month</p>", 1200.5],
+  ];
+
+  const providerFiles = await loadProviderFiles(PROVIDERS_DIR);
+  for (const [priceHtml, amount] of entryPrices) {
+    const pro = openai
+      .parseHtml(proCard(priceHtml))
+      .find((p) => p.template_id === "codex_pro");
+    assert.equal(pro?.monthly_usd, amount, priceHtml);
+    assert.equal(pro?.confidence, "medium", priceHtml);
+
+    const { appliedChanges } = applyCollectionResultsToProviders(
+      providerFiles,
+      [
+        {
+          vendor_id: openai.VENDOR_ID,
+          provider_id: openai.PROVIDER_ID,
+          url: openai.SOURCE_URL,
+          status: "ok",
+          httpStatus: 200,
+          extracted: [pro],
+          note: "",
+        },
+      ],
+      "2026-12-18T12:00:00.000Z"
+    );
+    assert.deepEqual(appliedChanges, [], priceHtml);
+  }
+});
+
+test("entry price detection keeps text length limits and snippet windows intact", () => {
+  // "Monthly" starts exactly at the 24-character lookbehind limit before "$100".
+  const lookbehind = openai.parseHtml(
+    "<div><h3>Pro</h3><p>Monthly price starts at $100</p><p>Up to $180 in monthly API credits</p></div>"
+  );
+  assert.equal(lookbehind[0]?.monthly_usd, 100);
+  assert.equal(lookbehind[0]?.confidence, "medium");
+  assert.equal(lookbehind[0]?.evidence, "Monthly price starts at $100");
+
+  // Price elements are scanned up to 160 characters.
+  const elementLimit = openai.parseHtml(
+    `<div><h3>Pro</h3><p>${"From $100/month ".padEnd(160, "x")}</p><p>Up to $180 in monthly API credits</p></div>`
+  );
+  assert.equal(elementLimit[0]?.monthly_usd, 100);
+  assert.equal(elementLimit[0]?.confidence, "medium");
+
+  // Plan cards are accepted up to 1600 characters.
+  const cardText = "Plus$22/monthAdd-ons from $22";
+  const cardLimit = openai.parseHtml(
+    `<div><h3>Plus</h3><p>$22/month</p><p>Add-ons from $22</p><i>${"x".repeat(1600 - cardText.length)}</i></div>`
+  );
+  assert.equal(cardLimit[0]?.monthly_usd, 22);
+  assert.equal(cardLimit[0]?.confidence, "high");
+});
+
+test("plan prices stay high confidence next to an equal 'From $X' add-on", () => {
+  const plus = openai
+    .parseHtml(
+      "<div><h3>Plus</h3><p>$22/month</p><p>Add-ons from $22</p></div>"
+    )
+    .find((p) => p.template_id === "codex_plus");
+  assert.equal(plus?.monthly_usd, 22);
+  assert.equal(plus?.confidence, "high");
+  assert.equal(plus?.evidence, "$22/month");
+});
+
 test("mixed live collection handles blocked vendors gracefully and gates broken $0 scrapes to requires_review", async () => {
   const brokenZeroHtml = await readFixture("broken-zero.html");
   const cursorHtml = await readFixture("cursor.html");

@@ -2,6 +2,18 @@ import * as cheerio from "cheerio";
 import type { TextFetcher } from "./http.js";
 
 type CheerioSelection = ReturnType<cheerio.CheerioAPI>;
+type CheerioChildNode = NonNullable<
+  ReturnType<cheerio.CheerioAPI["root"]>[0]
+>["children"][number];
+
+/**
+ * Private-use character standing in for the "$" of an entry price. It replaces the
+ * sign one-for-one so text lengths and snippet windows stay unchanged.
+ */
+const STARTING_PRICE_SIGN = "\uE000";
+const PRICE_SIGN_PATTERN = /[$\uE000]/;
+const STARTING_PRICE_PREFIX =
+  /\b(?:from|starting\s+at|starts\s+at|as\s+low\s+as)\s*(?:USD?\s*)?$/i;
 
 export interface ExtractedPlanPrice {
   template_id: string;
@@ -29,6 +41,33 @@ export interface PlanCardSpec {
 
 function normalizeWhitespace(text: string): string {
   return text.replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Marks entry prices ("From $100/month") in the parsed DOM. Such a price covers a
+ * range of tiers, so it cannot be attributed to one specific plan. The prefix and
+ * the amount often sit in sibling elements, so this walks text nodes in document
+ * order, treating node boundaries as word boundaries, and marks only the exact
+ * price occurrence rather than every equal amount in the card.
+ */
+function markStartingPrices($: cheerio.CheerioAPI): void {
+  let precedingText = "";
+
+  const visit = (node: CheerioChildNode): void => {
+    if (node.type === "text") {
+      const data = node.data;
+      node.data = data.replace(/\$/g, (dollar: string, offset: number) =>
+        STARTING_PRICE_PREFIX.test(`${precedingText} ${data.slice(0, offset)}`)
+          ? STARTING_PRICE_SIGN
+          : dollar
+      );
+      precedingText = normalizeWhitespace(`${precedingText} ${data}`).slice(-64);
+    } else if (node.type === "tag") {
+      node.children.forEach(visit);
+    }
+  };
+
+  $.root()[0]?.children.forEach(visit);
 }
 
 function findPlanContainer(
@@ -91,7 +130,7 @@ function findPlanContainer(
       }
 
       if (
-        (containerText.includes("$") || /\bfree\b/i.test(lowerContainer)) &&
+        (PRICE_SIGN_PATTERN.test(containerText) || /\bfree\b/i.test(lowerContainer)) &&
         containerText.length <= 1600
       ) {
         return current;
@@ -113,6 +152,7 @@ interface ParsedPriceCandidate {
   isAnnualTotal: boolean;
   isAnnualDiscountedMonthly: boolean;
   hasExplicitMonthlyContext: boolean;
+  isStartingPrice: boolean;
   snippet: string;
 }
 
@@ -149,7 +189,7 @@ function clampSentenceWindow(
 function scanPriceText(rawSource: string): ParsedPriceCandidate[] {
   const source = normalizePriceBoundaries(rawSource);
   const found: ParsedPriceCandidate[] = [];
-  const priceRegex = /\$\s*(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)/g;
+  const priceRegex = /[$\uE000]\s*(\d{1,4}(?:,\d{3})*(?:\.\d{1,2})?)/g;
 
   interface RawMatch {
     index: number;
@@ -186,7 +226,10 @@ function scanPriceText(rawSource: string): ParsedPriceCandidate[] {
       m.endIndex,
       nextStart
     );
-    const snippet = source.slice(start, end).trim();
+    const snippet = source
+      .slice(start, end)
+      .replaceAll(STARTING_PRICE_SIGN, "$")
+      .trim();
     const windowText = snippet.toLowerCase();
 
     const isAnnualTotal =
@@ -207,6 +250,7 @@ function scanPriceText(rawSource: string): ParsedPriceCandidate[] {
       isAnnualTotal,
       isAnnualDiscountedMonthly,
       hasExplicitMonthlyContext,
+      isStartingPrice: source[m.index] === STARTING_PRICE_SIGN,
       snippet,
     });
   }
@@ -227,7 +271,7 @@ function parsePriceCandidatesFromCard(
 
   for (const el of priceElements) {
     const text = normalizeWhitespace($(el).text());
-    if (text.includes("$") && text.length <= 160 && !seenSnippets.has(text)) {
+    if (PRICE_SIGN_PATTERN.test(text) && text.length <= 160 && !seenSnippets.has(text)) {
       seenSnippets.add(text);
       candidates.push(...scanPriceText(text));
     }
@@ -235,7 +279,10 @@ function parsePriceCandidatesFromCard(
 
   if (candidates.every((c) => !c.hasExplicitMonthlyContext)) {
     const fullCardText = normalizeWhitespace(card.text());
-    if (fullCardText.includes("$") && fullCardText.length <= 1600) {
+    if (
+      PRICE_SIGN_PATTERN.test(fullCardText) &&
+      fullCardText.length <= 1600
+    ) {
       candidates.push(...scanPriceText(fullCardText));
     }
   }
@@ -248,6 +295,7 @@ export function extractPlansFromHtmlCards(
   specs: readonly PlanCardSpec[]
 ): ExtractedPlanPrice[] {
   const $ = cheerio.load(html);
+  markStartingPrices($);
   const allKnownHeadings = specs.flatMap((spec) => spec.headingAliases);
   const results: ExtractedPlanPrice[] = [];
 
@@ -268,10 +316,12 @@ export function extractPlansFromHtmlCards(
     );
 
     if (standardMonthly) {
+      // Only "high" confidence prices are written back, so an entry price is
+      // reported for visibility while the curated baseline is kept.
       results.push({
         template_id: spec.template_id,
         monthly_usd: standardMonthly.amount,
-        confidence: "high",
+        confidence: standardMonthly.isStartingPrice ? "medium" : "high",
         evidence: standardMonthly.snippet,
         ...(annualPerMonth
           ? { annual_monthly_usd: annualPerMonth.amount }
