@@ -23,6 +23,7 @@ import { classifyCatalogDiff } from "../src/validator/diff-guard.js";
 
 const ROOT_DIR = process.cwd();
 const FIXTURES_DIR = path.join(ROOT_DIR, "tests", "fixtures", "html");
+const JSON_FIXTURES_DIR = path.join(ROOT_DIR, "tests", "fixtures", "json");
 const PROVIDERS_DIR = path.join(ROOT_DIR, "data", "providers");
 const SCHEMA_PATH = path.join(
   ROOT_DIR,
@@ -32,6 +33,15 @@ const SCHEMA_PATH = path.join(
 
 async function readFixture(name: string): Promise<string> {
   return readFile(path.join(FIXTURES_DIR, name), "utf8");
+}
+
+async function readMinimaxFixtures(): Promise<{ monthly: string; annual: string }> {
+  const [monthly = "", annual = ""] = await Promise.all(
+    ["minimax-monthly.json", "minimax-annual.json"].map((name) =>
+      readFile(path.join(JSON_FIXTURES_DIR, name), "utf8")
+    )
+  );
+  return { monthly, annual };
 }
 
 test("vendor HTML parsers extract monthly USD prices and ignore annual totals", async () => {
@@ -131,18 +141,6 @@ test("vendor HTML parsers extract monthly USD prices and ignore annual totals", 
   assert.equal(
     kimiParsed.find((p) => p.template_id === "kimi_code_ultra")?.monthly_usd,
     199
-  );
-
-  const minimaxParsed = minimax.parseHtml(await readFixture("minimax.html"));
-  // Reported for review only: the live page has no server-rendered prices to verify against.
-  assert.deepEqual(
-    minimaxParsed.map((p) => [p.template_id, p.monthly_usd, p.confidence]),
-    [
-      ["minimax_m_plan_go", 22, "medium"],
-      ["minimax_m_plan_explore", 55, "medium"],
-      ["minimax_m_plan_build", 132, "medium"],
-      ["minimax_m_plan_scale", 200, "medium"],
-    ]
   );
 
   // Cursor fixture intentionally lists $80/yr and $6.67/mo billed annually BEFORE $8/mo
@@ -314,18 +312,182 @@ test("Google, Kimi, and Devin parsers never trust a changed price they cannot ve
   }
 });
 
+const collectMinimax = (
+  monthly: string,
+  annual: string,
+  requested: string[] = []
+): ReturnType<typeof minimax.collectLive> =>
+  minimax.collectLive(async (url) => {
+    requested.push(url);
+    const body = url === minimax.SOURCE_URL ? monthly : annual;
+    return body === "HTTP 429"
+      ? { ok: false, status: "challenged_or_blocked", url, httpStatus: 429, body: null, reason: body }
+      : { ok: true, status: "ok", url, httpStatus: 200, body, reason: null };
+  });
+
+test("MiniMax product lists yield regular prices and never trust unclear ones", async () => {
+  const { monthly, annual } = await readMinimaxFixtures();
+  const parse = async (m: string, a: string): Promise<unknown[]> =>
+    (await collectMinimax(m, a)).extracted.map((p) => [
+      p.template_id,
+      p.monthly_usd,
+      p.annual_monthly_usd,
+      p.confidence,
+    ]);
+  const others = [
+    ["minimax_m_plan_explore", 55, 45.83, "high"],
+    ["minimax_m_plan_build", 132, 110, "high"],
+    ["minimax_m_plan_scale", 200, 166.67, "high"],
+  ];
+  // The hidden former "Plus" product in both lists is ignored.
+  assert.deepEqual(await parse(monthly, annual), [
+    ["minimax_m_plan_go", 22, 18.33, "high"],
+    ...others,
+  ]);
+
+  // "Go" is the first product in both lists, so these replacements only affect that plan.
+  const go = (body: string, ...changes: (readonly [string, string])[]): string =>
+    changes.reduce((text, [from, to]) => {
+      assert.ok(text.includes(from), from);
+      return text.replace(from, () => to);
+    }, body);
+  const monthlyAt = (usd: string): string =>
+    go(
+      monthly,
+      ['"price_tag": "22"', `"price_tag": "${usd}"`],
+      ['"original_price_tag": "22"', `"original_price_tag": "${usd}"`],
+      ['"renew_price_tag": "22"', `"renew_price_tag": "${usd}"`]
+    );
+  const annualAt = (usd: string, list: string): string =>
+    go(
+      annual,
+      ['"price_tag": "220"', `"price_tag": "${usd}"`],
+      ['"original_price_tag": "264"', `"original_price_tag": "${list}"`],
+      ['"renew_price_tag": "220"', `"renew_price_tag": "${usd}"`]
+    );
+
+  // Regular price changes are trusted; 200.22 / 12 = 16.685 rounds up to the next cent.
+  for (const [annualUsd, annualMonthly] of [["240", 20], ["200.22", 16.69]] as const) {
+    assert.deepEqual(await parse(monthlyAt("24"), annualAt(annualUsd, "288")), [
+      ["minimax_m_plan_go", 24, annualMonthly, "high"],
+      ...others,
+    ]);
+  }
+  // A first-month offer: the regular price is reported, not the offer.
+  assert.deepEqual(
+    await parse(go(monthly, ['"price_tag": "22"', '"price_tag": "11"']), annual),
+    [["minimax_m_plan_go", 22, 18.33, "medium"], ...others]
+  );
+  // The annual price is missing, stale, discounted for the first year only, or implausible.
+  for (const badAnnual of [
+    go(annual, ['"title": "Go"', '"title": "Go Team"']),
+    go(annual, ['"visible": true', '"visible": "false"']),
+    go(annual, ['"price_tag": "220"', '"price_tag": "110"']),
+    annualAt("220", "300"),
+    annualAt("300", "264"),
+    annualAt("0.01", "264"),
+  ]) {
+    assert.deepEqual(await parse(monthly, badAnnual), [
+      ["minimax_m_plan_go", 22, undefined, "medium"],
+      ...others,
+    ]);
+  }
+
+  // Products that are not clearly the known plan on sale in USD.
+  const unclear = [
+    ...([
+      ['"title": "Go"', '"title": "Go Team"'],
+      ['"combo_type": 106001', '"combo_type": 106002'],
+      ['"cycle_type": 1', '"cycle_type": 2'],
+      ['"currency": ""', '"currency": "CNY"'],
+      ['"unit": ""', '"unit": "/seat"'],
+      ['"visible": true', '"visible": false'],
+      ['"visible": true', '"visible": "false"'],
+      ['"visible": true', '"visible": 0'],
+      ['"visible": true', '"visible": null'],
+      ['"visible": true', '"shown": true'],
+      ['"can_purchase": true', '"can_purchase": false'],
+      ['"price_tag": "22"', '"price_tag": "0"'],
+      ['"price_tag": "22"', '"price_tag": "¥22"'],
+      ['"renew_price_tag": "22"', '"renew_price_tag": ""'],
+    ] as const).map((change) => go(monthly, change)),
+    monthlyAt("9".repeat(400)),
+    // A second visible product of the same type (the former "Plus").
+    go(monthly, ['"combo_type": 25', '"combo_type": 106001'], ['"visible": false', '"visible": true']),
+  ];
+  for (const body of unclear) {
+    const result = await collectMinimax(body, annual);
+    assert.equal(
+      result.extracted.find((p) => p.template_id === "minimax_m_plan_go"),
+      undefined,
+      body.slice(0, 400)
+    );
+    assert.match(result.note, /not listed as expected: Go/);
+  }
+  // A hidden product of the same type does not get in the way.
+  assert.deepEqual(
+    await parse(go(monthly, ['"combo_type": 25', '"combo_type": 106001']), annual),
+    [["minimax_m_plan_go", 22, 18.33, "high"], ...others]
+  );
+});
+
+test("MiniMax collection needs both lists and reports which one failed", async () => {
+  const { monthly, annual } = await readMinimaxFixtures();
+  const apiError = monthly.replace('"status_code": 0', '"status_code": 1004');
+  assert.notEqual(apiError, monthly);
+  const failures = [
+    ["HTTP 429", "challenged_or_blocked", "HTTP 429"],
+    [apiError, "unreachable", "API error status 1004"],
+    [monthly.slice(0, 500), "unreachable", "response is not valid JSON"],
+    ["[]", "unreachable", "unexpected response format"],
+    ['{"base_resp":{"status_code":0}}', "unreachable", "unexpected response format"],
+  ] as const;
+  for (const [body, status, reason] of failures) {
+    for (const cycle of ["Monthly", "Annual"] as const) {
+      const requested: string[] = [];
+      const result = await (cycle === "Monthly"
+        ? collectMinimax(body, annual, requested)
+        : collectMinimax(monthly, body, requested));
+      const failedUrl = cycle === "Monthly" ? minimax.SOURCE_URL : minimax.ANNUAL_SOURCE_URL;
+      assert.equal(result.status, status);
+      assert.equal(result.note, `${cycle} price list failed: ${reason}`);
+      assert.equal(result.url, failedUrl);
+      assert.deepEqual(result.extracted, []);
+      assert.deepEqual(
+        requested,
+        cycle === "Monthly" ? [minimax.SOURCE_URL] : [minimax.SOURCE_URL, minimax.ANNUAL_SOURCE_URL]
+      );
+    }
+  }
+
+  const emptyList = '{"cycle_resource_packages":[],"base_resp":{"status_code":0}}';
+  assert.equal((await collectMinimax(emptyList, annual)).status, "no_matches");
+});
+
 test("consistent price changes are applied, unverified ones are reported for review", async () => {
   const devinHtml = (await readFixture("windsurf.html"))
     .replace("<span>$20</span>", "<span>$24</span>")
     .replace("$20/month", "$24/month");
   const kimiHtml = (await readFixture("kimi.html")).replace("$39/month", "$45/month");
-  const minimaxHtml = (await readFixture("minimax.html")).replace("$55", "$60");
+  // Explore moves to 60 USD, but with a first-month offer.
+  const minimaxLists = await readMinimaxFixtures();
+  const minimaxMonthly = minimaxLists.monthly
+    .replace('"price_tag": "55"', '"price_tag": "30"')
+    .replace('"original_price_tag": "55"', '"original_price_tag": "60"')
+    .replace('"renew_price_tag": "55"', '"renew_price_tag": "60"');
   const results = await collectAllVendors(async (url) => {
     const body =
       new Map([
         [windsurf.SOURCE_URL, devinHtml],
         [kimi.SOURCE_URL, kimiHtml],
-        [minimax.SOURCE_URL, minimaxHtml],
+        [minimax.SOURCE_URL, minimaxMonthly],
+        [
+          minimax.ANNUAL_SOURCE_URL,
+          minimaxLists.annual.replace(
+            '"original_price_tag": "660"',
+            '"original_price_tag": "720"'
+          ),
+        ],
       ]).get(url) ?? null;
     return body === null
       ? { ok: false, status: "unreachable", url, httpStatus: null, body, reason: "offline" }

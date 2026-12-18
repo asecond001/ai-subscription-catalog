@@ -1,0 +1,88 @@
+{
+  "cycle_resource_packages": [
+    {
+      "title": "Go",
+      "price_data": {
+        "price_tag": "22",
+        "original_price_tag": "22",
+        "unit": "",
+        "renew_price_tag": "22"
+      },
+      "instruction": "$22",
+      "currency": "",
+      "combo_id": "320001",
+      "combo_type": 106001,
+      "cycle_type": 1,
+      "visible": true,
+      "can_purchase": true
+    },
+    {
+      "title": "Explore",
+      "price_data": {
+        "price_tag": "55",
+        "original_price_tag": "55",
+        "unit": "",
+        "renew_price_tag": "55"
+      },
+      "instruction": "$55",
+      "currency": "",
+      "combo_id": "320002",
+      "combo_type": 106002,
+      "cycle_type": 1,
+      "visible": true,
+      "can_purchase": true
+    },
+    {
+      "title": "Build",
+      "price_data": {
+        "price_tag": "132",
+        "original_price_tag": "132",
+        "unit": "",
+        "renew_price_tag": "132"
+      },
+      "instruction": "$132",
+      "currency": "",
+      "combo_id": "320003",
+      "combo_type": 106003,
+      "cycle_type": 1,
+      "visible": true,
+      "can_purchase": true
+    },
+    {
+      "title": "Scale",
+      "price_data": {
+        "price_tag": "200",
+        "original_price_tag": "200",
+        "unit": "",
+        "renew_price_tag": "200"
+      },
+      "instruction": "$200",
+      "currency": "",
+      "combo_id": "320004",
+      "combo_type": 106004,
+      "cycle_type": 1,
+      "visible": true,
+      "can_purchase": true
+    },
+    {
+      "title": "Plus",
+      "price_data": {
+        "price_tag": "22",
+        "original_price_tag": "22",
+        "unit": "",
+        "renew_price_tag": "22"
+      },
+      "instruction": "$20",
+      "currency": "",
+      "combo_id": "310002",
+      "combo_type": 25,
+      "cycle_type": 1,
+      "visible": false,
+      "can_purchase": true
+    }
+  ],
+  "base_resp": {
+    "status_code": 0,
+    "status_msg": "success"
+  }
+}

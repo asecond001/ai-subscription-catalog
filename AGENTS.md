@@ -4,7 +4,7 @@ This document defines the engineering standards, data compliance rules, and rele
 
 ## 1. Project Mission
 
-`ai-subscription-catalog` maintains an open, versioned, machine-readable JSON catalog of consumer and team AI coding subscription plans, monthly/annual fee baselines, and rolling/periodic quota windows. It serves as the upstream remote catalog for `TokenTracker` and other open-source AI cost/quota monitors.
+`ai-subscription-catalog` maintains an open, versioned, machine-readable JSON catalog of consumer and team AI coding subscription plans, monthly/annual fee baselines, and rolling/periodic quota windows. It serves as the upstream remote catalog for `TokenVane` and other open-source AI cost/quota monitors.
 
 ## 2. Architecture & Data Flow
 
@@ -12,7 +12,7 @@ This document defines the engineering standards, data compliance rules, and rele
 - **Schema Contract**: `schemas/subscription-plans.schema.json` (JSON Schema Draft 2020-12).
 - **Generated Artifacts**:
   - `catalog/subscription-plans.json`: Full catalog document with `providers`, `plans`, `stats`, and deterministic `content_hash`.
-  - `catalog/tokentracker-templates.json`: Flat `SubscriptionPlanTemplate[]` array preserving exact `TokenTracker` `v0.2.4` compatibility (23 core templates first, followed by extended active plans).
+  - `catalog/tokentracker-templates.json`: Flat `SubscriptionPlanTemplate[]` array preserving exact `TokenVane` (then `TokenTracker`) `v0.2.4` compatibility (23 core templates first, followed by extended active plans).
   - `dist/`: Static GitHub Pages web explorer and versioned JSON endpoints (`v1/plans.json`, `v1/tokentracker-templates.json`, `v1/providers.json`, `schemas/subscription-plans.schema.json`).
 
 ## 3. Compliance & Anti-Bot Redlines
@@ -23,7 +23,7 @@ This document defines the engineering standards, data compliance rules, and rele
 
 ## 4. Dual-Gate Update Safety
 
-1. **Gate 1 (`src/validator/schema-validator.ts`)**: Enforces JSON Schema Draft 2020-12, micro-USD consistency (`round(monthly_usd * 1_000_000) === monthly_fee_micro_usd`), window invariants, Kimi `30d` window rule, and preservation of all 23 `TokenTracker` `v0.2.4` template IDs.
+1. **Gate 1 (`src/validator/schema-validator.ts`)**: Enforces JSON Schema Draft 2020-12, micro-USD consistency (`round(monthly_usd * 1_000_000) === monthly_fee_micro_usd`), window invariants, Kimi `30d` window rule, and preservation of all 23 `TokenVane` (then `TokenTracker`) `v0.2.4` template IDs.
 2. **Gate 2 (`src/validator/diff-guard.ts`)**: Classifies updates into `unchanged`, `safe_minor_update`, `requires_review`, or `rejected`. Paid-to-zero drops, price changes over 35% or `50 USD`, plan additions/removals, window mutations, or batches over 3 modified plans MUST trigger a human-review PR rather than auto-merging to `main`.
 
 ## 5. TypeScript, UI & Verification Gates
