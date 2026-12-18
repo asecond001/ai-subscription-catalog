@@ -15,7 +15,10 @@ test("buildSite emits flat web explorer, v1 static API endpoints, schema, and .n
   const tempOut = await mkdtemp(path.join(os.tmpdir(), "ai-sub-catalog-site-"));
   try {
     const result = await buildSite({ rootDir: ROOT_DIR, outDir: tempOut });
-    assert.equal(result.planCount, 41);
+    const catalog = JSON.parse(
+      await readFile(path.join(ROOT_DIR, "catalog", "subscription-plans.json"), "utf8")
+    ) as SubscriptionCatalogDocument;
+    assert.equal(result.planCount, catalog.plans.length);
 
     const expectedFiles = [
       "index.html",
@@ -41,7 +44,7 @@ test("buildSite emits flat web explorer, v1 static API endpoints, schema, and .n
       await readFile(path.join(tempOut, "v1", "plans.json"), "utf8")
     ) as SubscriptionCatalogDocument;
     assert.equal(plansJson.stats.provider_count, 10);
-    assert.equal(plansJson.stats.plan_count, 41);
+    assert.equal(plansJson.stats.plan_count, catalog.plans.length);
 
     const ttJson = JSON.parse(
       await readFile(

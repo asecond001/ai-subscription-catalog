@@ -120,53 +120,43 @@
       "template_id": "windsurf_teams",
       "provider_id": "windsurf",
       "plan_name": "Windsurf Teams",
-      "monthly_fee_micro_usd": 40000000,
+      "monthly_fee_micro_usd": 80000000,
       "windows": [
         {
-          "window_id": "24h",
-          "label": "24h 日额度",
-          "duration_hours": 24,
+          "window_id": "30d",
+          "label": "30d 团队共享额度",
+          "duration_hours": 720,
           "rolling": false,
           "unit": "micro_usd",
-          "limit_value": 25000000,
-          "warning_percent": 80,
-          "critical_percent": 95
-        },
-        {
-          "window_id": "7d",
-          "label": "7d 周额度",
-          "duration_hours": 168,
-          "rolling": true,
-          "unit": "micro_usd",
-          "limit_value": 125000000,
+          "limit_value": 80000000,
           "warning_percent": 80,
           "critical_percent": 95
         }
       ],
-      "description": "Windsurf Teams 团队席位订阅（按席位计费、集中账单与团队分析看板）",
-      "description_en": "Windsurf Teams per-seat workspace subscription with centralized billing and admin analytics.",
+      "description": "Windsurf Teams（Devin Teams）团队订阅：整队固定月费，最多 100 人，月费全额转为团队共享用量额度",
+      "description_en": "Windsurf (now Devin) Teams: flat monthly team fee for up to 100 members, added in full to a shared on-demand credit pool.",
       "vendor_id": "windsurf",
       "tier": "team",
       "status": "active",
       "compatibility_tags": [],
       "billing": {
-        "monthly_usd": 40,
+        "monthly_usd": 80,
         "annual_monthly_usd": null,
         "monthly_cny": null,
-        "per_seat": true
+        "per_seat": false
       },
-      "multiplier_vs_base": 2.08,
+      "multiplier_vs_base": null,
       "highlights": [
-        "Centralized team billing & admin dashboard",
-        "Team usage analytics & priority support",
-        "Expanded daily/weekly Cascade quotas"
+        "Flat team fee for up to 100 members, no per-seat price",
+        "80 USD of shared on-demand credits added each month",
+        "No per-member daily or weekly allowance; unused credits roll over"
       ],
-      "official_pricing_url": "https://windsurf.com/pricing",
-      "official_limits_url": "https://docs.windsurf.com/windsurf/accounts/usage",
+      "official_pricing_url": "https://devin.ai/pricing",
+      "official_limits_url": "https://docs.devin.ai/admin/billing/self-serve",
       "verification": {
         "price_source": "official_page",
-        "quota_source": "reference_estimate",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "quota_source": "official_credits",
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     },
     {

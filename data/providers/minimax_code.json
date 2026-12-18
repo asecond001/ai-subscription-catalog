@@ -5,8 +5,8 @@
     "display_name": "MiniMax Code",
     "vendor_name": "MiniMax",
     "category": "coding_plan",
-    "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-    "official_docs_url": "https://platform.minimax.io/docs/coding-plan/intro",
+    "official_pricing_url": "https://www.minimax.io/m-plan",
+    "official_docs_url": "https://platform.minimax.io/docs/m-plan/intro",
     "quota_observation_modes": ["official_api", "local_log", "local_estimation"]
   },
   "plans": [
@@ -47,11 +47,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Coding Plus 基础编码套餐参考窗口",
-      "description_en": "MiniMax Coding Plus entry coding subscription compatible with Claude Code and OpenCode.",
+      "description": "MiniMax Coding Plus 基础编码套餐参考窗口（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Plus entry coding subscription compatible with Claude Code and OpenCode. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "plus",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": ["tokentracker-v0.2.4"],
       "billing": {
         "monthly_usd": 7,
@@ -65,10 +65,10 @@
         "Compatible with Claude Code, Cursor & OpenCode",
         "5h rolling + 7d + 30d reference windows"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
       "verification": {
-        "price_source": "official_page",
+        "price_source": "curated_baseline",
         "quota_source": "reference_estimate",
         "last_verified_at": "2026-11-16T00:00:00Z"
       }
@@ -110,11 +110,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Coding Pro 编码订阅参考窗口（支持官方 Coding Plan 额度接口自动同步）",
-      "description_en": "MiniMax Coding Pro subscription with official Coding Plan quota API auto-sync.",
+      "description": "MiniMax Coding Pro 编码订阅参考窗口（支持官方 Coding Plan 额度接口自动同步）（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Pro subscription with official Coding Plan quota API auto-sync. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "pro",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": ["tokentracker-v0.2.4"],
       "billing": {
         "monthly_usd": 15,
@@ -128,10 +128,10 @@
         "Expanded 5h & 7d multi-turn coding quota",
         "Drop-in Anthropic/OpenAI compatible endpoint"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
       "verification": {
-        "price_source": "official_page",
+        "price_source": "curated_baseline",
         "quota_source": "reference_estimate",
         "last_verified_at": "2026-11-16T00:00:00Z"
       }
@@ -163,11 +163,11 @@
           "critical_percent": 95
         }
       ],
-      "description": "MiniMax Token Plan 按 Token 计量订阅参考模板",
-      "description_en": "MiniMax Coding Max / Token Plan measured directly in tokens across 5h and 30d windows.",
+      "description": "MiniMax Token Plan 按 Token 计量订阅参考模板（旧套餐，已停止向新用户销售）",
+      "description_en": "MiniMax Coding Max / Token Plan measured directly in tokens across 5h and 30d windows. Legacy plan, no longer sold to new subscribers.",
       "vendor_id": "minimax",
       "tier": "max",
-      "status": "active",
+      "status": "legacy",
       "compatibility_tags": ["tokentracker-v0.2.4"],
       "billing": {
         "monthly_usd": 49,
@@ -181,12 +181,217 @@
         "Official Coding Plan API integration",
         "Built for long-context agentic coding"
       ],
-      "official_pricing_url": "https://platform.minimax.io/docs/coding-plan/intro",
-      "official_limits_url": "https://platform.minimax.io/docs/coding-plan/intro",
+      "official_pricing_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/token-plan-notice",
+      "verification": {
+        "price_source": "curated_baseline",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-11-16T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_go",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Go",
+      "monthly_fee_micro_usd": 22000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 26400000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 132000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Go 入门档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Go: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "entry",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 22,
+        "annual_monthly_usd": 18.33,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 1,
+      "highlights": [
+        "Text, image, and speech models; no video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
       "verification": {
         "price_source": "official_page",
-        "quota_source": "official_doc",
-        "last_verified_at": "2026-11-16T00:00:00Z"
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_explore",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Explore",
+      "monthly_fee_micro_usd": 55000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 79200000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 396000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Explore 日常使用档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Explore: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "plus",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 55,
+        "annual_monthly_usd": 45.83,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 3,
+      "highlights": [
+        "3x Go usage",
+        "Adds H3 video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_build",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Build",
+      "monthly_fee_micro_usd": 132000000,
+      "windows": [
+        {
+          "window_id": "5h",
+          "label": "5h 滚动窗口",
+          "duration_hours": 5,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 198000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        },
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 990000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Build 高频使用档（5h 滚动与 7d 周额度，M4 等模型只计周额度；额度数值为估算）",
+      "description_en": "MiniMax M Plan Build: 5h and weekly limits; M4, DeepSeek V4.1 Flash, image, and video count only toward the weekly limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "pro",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 132,
+        "annual_monthly_usd": 110,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 7.5,
+      "highlights": [
+        "7.5x Go usage",
+        "Adds H3 video generation",
+        "No 5-hour limit on M4 and DeepSeek V4.1 Flash",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
+      }
+    },
+    {
+      "template_id": "minimax_m_plan_scale",
+      "provider_id": "minimax_code",
+      "plan_name": "MiniMax M Plan Scale",
+      "monthly_fee_micro_usd": 200000000,
+      "windows": [
+        {
+          "window_id": "7d",
+          "label": "7d 周额度",
+          "duration_hours": 168,
+          "rolling": true,
+          "unit": "micro_usd",
+          "limit_value": 1518000000,
+          "warning_percent": 80,
+          "critical_percent": 95
+        }
+      ],
+      "description": "MiniMax M Plan Scale 重度使用档（仅 7d 周额度，无 5h 限额；额度数值为估算）",
+      "description_en": "MiniMax M Plan Scale: weekly limit only, no 5-hour limit. Window values are estimates.",
+      "vendor_id": "minimax",
+      "tier": "max",
+      "status": "active",
+      "compatibility_tags": [],
+      "billing": {
+        "monthly_usd": 200,
+        "annual_monthly_usd": 166.67,
+        "monthly_cny": null,
+        "per_seat": false
+      },
+      "multiplier_vs_base": 11.5,
+      "highlights": [
+        "11.5x Go usage",
+        "Adds H3 video generation",
+        "Weekly limit only, no 5-hour limit",
+        "Works in MiniMax Code, Claude Code, Codex, Cursor, and OpenCode"
+      ],
+      "official_pricing_url": "https://www.minimax.io/m-plan",
+      "official_limits_url": "https://platform.minimax.io/docs/m-plan/intro",
+      "verification": {
+        "price_source": "official_page",
+        "quota_source": "reference_estimate",
+        "last_verified_at": "2026-12-18T00:00:00Z"
       }
     }
   ]

@@ -9,30 +9,27 @@ import type { TextFetcher } from "../http.js";
 
 export const VENDOR_ID = "minimax";
 export const PROVIDER_ID = "minimax_code";
-export const SOURCE_URL = "https://platform.minimax.io/docs/coding-plan/intro";
+// The page renders prices client-side only, so it normally yields `no_matches`.
+export const SOURCE_URL = "https://www.minimax.io/m-plan";
 
+// The former Coding/Token Plans are legacy and no longer listed.
 const SPECS: readonly PlanCardSpec[] = [
+  { template_id: "minimax_m_plan_go", headingAliases: ["Go", "M Plan Go"] },
   {
-    template_id: "minimax_coding_plus",
-    headingAliases: ["Coding Plus", "MiniMax Coding Plus", "Plus"],
+    template_id: "minimax_m_plan_explore",
+    headingAliases: ["Explore", "M Plan Explore"],
   },
-  {
-    template_id: "minimax_coding_plan",
-    headingAliases: ["Coding Pro", "MiniMax Coding Pro", "Pro"],
-  },
-  {
-    template_id: "minimax_token_plan",
-    headingAliases: [
-      "Coding Max",
-      "Token Plan",
-      "MiniMax Coding Max (Token Plan)",
-      "Max",
-    ],
-  },
+  { template_id: "minimax_m_plan_build", headingAliases: ["Build", "M Plan Build"] },
+  { template_id: "minimax_m_plan_scale", headingAliases: ["Scale", "M Plan Scale"] },
 ];
 
 export function parseHtml(html: string): ExtractedPlanPrice[] {
-  return extractPlansFromHtmlCards(html, SPECS);
+  // No server-rendered price layout has been seen yet, so any price found is reported for
+  // review and never applied.
+  return extractPlansFromHtmlCards(html, SPECS).map((plan) => ({
+    ...plan,
+    confidence: "medium" as const,
+  }));
 }
 
 export async function collectLive(
